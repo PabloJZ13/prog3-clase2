@@ -1,26 +1,22 @@
+
 <?php
-// 1. Capturar método y ruta
-$method = $_SERVER['REQUEST_METHOD'];
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+// Obtener la ruta de la URL
+$request_uri = $_SERVER['REQUEST_URI'];
 
-// 2. Limpiar la ruta (sacar /prog3-clase2/public)
-$path = str_replace('/prog3-clase2', '', $path);
-$path = str_replace('/public', '', $path);
-$path = '/' . trim($path, '/');
-
-// 3. Endpoint /health
-if ($method === 'GET' && $path === '/health') {
+// Versión simplificada: buscar "health" en la URL
+if (strpos($request_uri, 'health') !== false) {
     header('Content-Type: application/json');
     http_response_code(200);
 
     echo json_encode([
         'status' => 'ok',
         'timestamp' => date('Y-m-d H:i:s'),
-        'php_version' => phpversion()
+        'php_version' => phpversion(),
+        'ruta_recibida' => $request_uri  // Esto ayuda a debuggear
     ], JSON_PRETTY_PRINT);
     exit;
 }
 
-// 4. Si no existe la ruta → 404
+// Si no encontró "health"
 http_response_code(404);
-echo json_encode(['error' => 'Ruta no encontrada']);
+echo json_encode(['error' => 'Ruta no encontrada', 'ruta' => $request_uri]);
