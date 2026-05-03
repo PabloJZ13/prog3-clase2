@@ -1,0 +1,5 @@
+Hecho: Endpoint /health funcionando en http://localhost/prog3-clase2/public/index.php/health
+
+Falta: Que funcione la URL limpia /health (problema con .htaccess)
+
+Bloqueo: El módulo rewrite de Apache no está habilitado, pero la URL larga funciona correctamente
