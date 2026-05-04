@@ -3,3 +3,7 @@ Hecho: Endpoint /health funcionando en http://localhost/prog3-clase2/public/inde
 Falta: Que funcione la URL limpia /health (problema con .htaccess)
 
 Bloqueo: El módulo rewrite de Apache no está habilitado, pero la URL larga funciona correctamente
+--- Clase 6 ---
+Hecho: Implementé persistencia con MySQL y Eloquent. POST /items guarda en DB, GET /items lista desde DB.
+Falta: Implementar PUT y DELETE (próximas clases), arreglar .htaccess para URLs limpias.
+Bloqueo: cURL no funcionaba bien en PowerShell, resolví usando el formulario HTML y DevTools.
