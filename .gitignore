@@ -1,0 +1,23 @@
+# Dependencias de Composer
+vendor/
+
+# Archivos de configuración local
+.env
+.env.local
+
+# Logs de PHP
+*.log
+error_log
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos temporales
+*.tmp
+*.cache
+
+# IDE (si usás alguno)
+.vscode/
+.idea/
