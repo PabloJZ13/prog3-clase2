@@ -7,3 +7,8 @@ Bloqueo: El módulo rewrite de Apache no está habilitado, pero la URL larga fun
 Hecho: Implementé persistencia con MySQL y Eloquent. POST /items guarda en DB, GET /items lista desde DB.
 Falta: Implementar PUT y DELETE (próximas clases), arreglar .htaccess para URLs limpias.
 Bloqueo: cURL no funcionaba bien en PowerShell, resolví usando el formulario HTML y DevTools.
+--- Clase 6 ---
+Hecho: Persistencia con MySQL y Eloquent funcionando. GET /items y POST /items conectados a DB.
+Falta: PUT, DELETE, y frontend con Fetch API.
+Bloqueo: curl no funcionaba en PowerShell, usé el formulario HTML y DevTools.
+.gitignore creado para excluir vendor/ del repositorio.
