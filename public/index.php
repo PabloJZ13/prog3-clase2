@@ -89,44 +89,58 @@ if ($method === 'GET' && $path === '/api/items') {
     exit;
 }
 
-// 5. POST /api/items - API REST para crear items (DEFINITIVO)
+// 5. POST /api/items - API REST para crear items (CON VALIDACIÓN DE DUPLICADOS)
 if ($method === 'POST' && $path === '/api/items') {
     header('Content-Type: application/json');
-    
+
     $body = file_get_contents('php://input');
     $data = json_decode($body, true);
-    
+
     $errors = [];
-    
+
+    // Validar name
     $name = trim($data['name'] ?? '');
     if (empty($name)) {
-        $errors[] = 'El campo name es obligatorio';
+        $errors['name'] = 'El campo name es obligatorio';
     } elseif (strlen($name) < 3) {
-        $errors[] = 'El name debe tener al menos 3 caracteres';
+        $errors['name'] = 'El name debe tener al menos 3 caracteres';
     }
-    
+
+    // Validar qty (rango 1-1000 para el parcial)
     $qty = $data['qty'] ?? null;
     if ($qty === null || $qty === '') {
-        $errors[] = 'El campo qty es obligatorio';
+        $errors['qty'] = 'El campo qty es obligatorio';
     } elseif (!is_numeric($qty)) {
-        $errors[] = 'qty debe ser un número entero';
-    } elseif ((int)$qty < 0) {
-        $errors[] = 'qty no puede ser negativo';
+        $errors['qty'] = 'qty debe ser un número entero';
+    } elseif ((int)$qty < 1 || (int)$qty > 1000) {
+        $errors['qty'] = 'qty debe estar entre 1 y 1000';
     }
-    
+
+    // --- TAREA 2: VALIDACIÓN DE DUPLICADOS ---
+    if (!isset($errors['name'])) {
+        // Buscar si ya existe un item con el mismo nombre (ignorando mayúsculas/minúsculas y espacios)
+        $existingItem = Item::whereRaw('LOWER(TRIM(name)) = ?', [strtolower(trim($name))])->first();
+
+        if ($existingItem) {
+            $errors['name'] = 'Ya existe un item con ese nombre.';
+        }
+    }
+
+    // Si hay errores → 400
     if (count($errors) > 0) {
         http_response_code(400);
         echo json_encode(['ok' => false, 'errors' => $errors]);
         exit;
     }
-    
+
+    // Crear el item en la base de datos
     try {
         $item = Item::create([
             'name' => $name,
             'quantity' => (int)$qty,
             'price' => $data['price'] ?? null
         ]);
-        
+
         http_response_code(201);
         echo json_encode(['ok' => true, 'item' => $item]);
     } catch (Exception $e) {
@@ -135,10 +149,34 @@ if ($method === 'POST' && $path === '/api/items') {
     }
     exit;
 }
+// 6. GET /api/items/stats - Estadísticas de items (TAREA 1)
+if ($method === 'GET' && $path === '/api/items/stats') {
+    header('Content-Type: application/json');
+
+    // Obtener todos los items
+    $items = Item::all();
+
+    // Calcular count (cantidad de items)
+    $count = $items->count();
+
+    // Calcular total_qty (suma de todas las cantidades)
+    $total_qty = $items->sum('quantity');
+
+    // Responder con JSON
+    http_response_code(200);
+    echo json_encode([
+        'ok' => true,
+        'stats' => [
+            'count' => $count,
+            'total_qty' => $total_qty
+        ]
+    ]);
+    exit;
+}
 
 
 
-// 6. 404
+// 7. 404
 header('Content-Type: application/json');
 http_response_code(404);
 echo json_encode(['error' => 'Ruta no encontrada', 'path' => $path]);

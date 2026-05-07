@@ -33,12 +33,26 @@
             padding: 10px;
             margin: 10px 0;
             display: none;
+            border-radius: 5px;
+        }
+
+        .stats {
+            background: #e0f0e0;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
         }
 
         .item {
             background: #f0f0f0;
             padding: 10px;
             margin: 10px 0;
+            border-radius: 5px;
+        }
+
+        .loading {
+            color: #666;
+            font-style: italic;
         }
     </style>
 </head>
@@ -46,12 +60,18 @@
 <body>
     <h1>Items - API REST</h1>
 
+    <!-- Panel de estadísticas -->
+    <div id="statsPanel" class="stats">
+        Cargando estadísticas...
+    </div>
+
+    <!-- Panel de errores -->
     <div id="errorPanel" class="error"></div>
 
     <h2>Crear nuevo item</h2>
     <form id="itemForm">
         <input type="text" id="name" placeholder="Nombre" required>
-        <input type="number" id="qty" placeholder="Cantidad" required>
+        <input type="number" id="qty" placeholder="Cantidad (1-1000)" required>
         <button type="submit">Crear Item</button>
     </form>
 
@@ -60,19 +80,41 @@
 
     <script>
         const API_URL = '/prog3-clase2/public/index.php/api/items';
+        const STATS_URL = '/prog3-clase2/public/index.php/api/items/stats';
 
+        // --- Cargar y mostrar estadísticas (TAREA 3) ---
+        async function loadStats() {
+            try {
+                const response = await fetch(STATS_URL);
+                const data = await response.json();
+
+                if (data.ok) {
+                    const statsPanel = document.getElementById('statsPanel');
+                    statsPanel.innerHTML = `
+                        <strong>📊 Estadísticas</strong><br>
+                        Cantidad de items: ${data.stats.count}<br>
+                        Stock total: ${data.stats.total_qty} unidades
+                    `;
+                }
+            } catch (error) {
+                console.error('Error al cargar estadísticas:', error);
+            }
+        }
+
+        // --- Cargar y mostrar lista de items ---
         async function loadItems() {
+            const container = document.getElementById('itemsList');
+            container.innerHTML = '<div class="loading">Cargando...</div>';
+
             try {
                 const response = await fetch(API_URL);
                 const data = await response.json();
 
                 if (data.ok) {
-                    const container = document.getElementById('itemsList');
-                    container.innerHTML = '';
-
                     if (data.items.length === 0) {
-                        container.innerHTML = '<p>No hay items</p>';
+                        container.innerHTML = '<p>No hay items cargados</p>';
                     } else {
+                        container.innerHTML = '';
                         data.items.forEach(item => {
                             const div = document.createElement('div');
                             div.className = 'item';
@@ -82,22 +124,46 @@
                     }
                 }
             } catch (error) {
-                showError('Error al cargar items: ' + error.message);
+                container.innerHTML = '<p class="error">Error al cargar items</p>';
             }
         }
 
-        function showError(msg) {
+        // --- Mostrar errores en el panel ---
+        function showError(message) {
             const panel = document.getElementById('errorPanel');
-            panel.innerHTML = msg;
+            panel.innerHTML = message;
             panel.style.display = 'block';
-            setTimeout(() => panel.style.display = 'none', 3000);
+
+            // Ocultar después de 5 segundos
+            setTimeout(() => {
+                panel.style.display = 'none';
+            }, 5000);
         }
 
+        function hideError() {
+            const panel = document.getElementById('errorPanel');
+            panel.style.display = 'none';
+            panel.innerHTML = '';
+        }
+
+        // --- Manejar envío del formulario ---
         document.getElementById('itemForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            hideError();
 
             const name = document.getElementById('name').value.trim();
             const qty = parseInt(document.getElementById('qty').value);
+
+            // Validación básica en frontend
+            if (name.length < 3) {
+                showError('El nombre debe tener al menos 3 caracteres');
+                return;
+            }
+
+            if (isNaN(qty) || qty < 1 || qty > 1000) {
+                showError('La cantidad debe estar entre 1 y 1000');
+                return;
+            }
 
             try {
                 const response = await fetch(API_URL, {
@@ -109,18 +175,33 @@
                 const data = await response.json();
 
                 if (response.ok && data.ok) {
+                    // Éxito: limpiar formulario, recargar lista y estadísticas
                     document.getElementById('itemForm').reset();
                     loadItems();
-                    alert('Item creado exitosamente');
+                    loadStats();
                 } else {
-                    const errors = data.errors || ['Error desconocido'];
-                    showError(errors.join(', '));
+                    // Error: mostrar mensaje del servidor
+                    if (data.errors) {
+                        // Si errors es un objeto (ej: {"name": "mensaje"})
+                        if (typeof data.errors === 'object') {
+                            const firstError = Object.values(data.errors)[0];
+                            showError(firstError);
+                        } else if (Array.isArray(data.errors)) {
+                            showError(data.errors.join(', '));
+                        } else {
+                            showError('Error al crear el item');
+                        }
+                    } else {
+                        showError('Error al crear el item');
+                    }
                 }
             } catch (error) {
                 showError('Error de red: ' + error.message);
             }
         });
 
+        // --- Inicializar: cargar datos al abrir la página ---
+        loadStats();
         loadItems();
     </script>
 </body>
