@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Items UI - API REST</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        input,
+        button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+        }
+
+        button {
+            background: #87ADFD;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+            background: #ffe0e0;
+            padding: 10px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .item {
+            background: #f0f0f0;
+            padding: 10px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Items - API REST</h1>
+
+    <div id="errorPanel" class="error"></div>
+
+    <h2>Crear nuevo item</h2>
+    <form id="itemForm">
+        <input type="text" id="name" placeholder="Nombre" required>
+        <input type="number" id="qty" placeholder="Cantidad" required>
+        <button type="submit">Crear Item</button>
+    </form>
+
+    <h2>Listado de items</h2>
+    <div id="itemsList"></div>
+
+    <script>
+        const API_URL = '/prog3-clase2/public/index.php/api/items';
+
+        async function loadItems() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+
+                if (data.ok) {
+                    const container = document.getElementById('itemsList');
+                    container.innerHTML = '';
+
+                    if (data.items.length === 0) {
+                        container.innerHTML = '<p>No hay items</p>';
+                    } else {
+                        data.items.forEach(item => {
+                            const div = document.createElement('div');
+                            div.className = 'item';
+                            div.innerHTML = `<strong>${item.name}</strong> - Cantidad: ${item.quantity}`;
+                            container.appendChild(div);
+                        });
+                    }
+                }
+            } catch (error) {
+                showError('Error al cargar items: ' + error.message);
+            }
+        }
+
+        function showError(msg) {
+            const panel = document.getElementById('errorPanel');
+            panel.innerHTML = msg;
+            panel.style.display = 'block';
+            setTimeout(() => panel.style.display = 'none', 3000);
+        }
+
+        document.getElementById('itemForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const qty = parseInt(document.getElementById('qty').value);
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, qty })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.ok) {
+                    document.getElementById('itemForm').reset();
+                    loadItems();
+                    alert('Item creado exitosamente');
+                } else {
+                    const errors = data.errors || ['Error desconocido'];
+                    showError(errors.join(', '));
+                }
+            } catch (error) {
+                showError('Error de red: ' + error.message);
+            }
+        });
+
+        loadItems();
+    </script>
+</body>
+</html>

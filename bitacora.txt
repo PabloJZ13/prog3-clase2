@@ -11,4 +11,7 @@ Bloqueo: cURL no funcionaba bien en PowerShell, resolví usando el formulario HT
 Hecho: Persistencia con MySQL y Eloquent funcionando. GET /items y POST /items conectados a DB.
 Falta: PUT, DELETE, y frontend con Fetch API.
 Bloqueo: curl no funcionaba en PowerShell, usé el formulario HTML y DevTools.
-.gitignore creado para excluir vendor/ del repositorio.
+.gitignore creado para excluir vendor/ del repositorio. --- Clase 8 ---
+Hecho: API REST completa con GET y POST /api/items. Frontend con fetch() funcionando.
+Falta: PUT y DELETE para editar/eliminar (próximas clases)
+Bloqueo: Comillas en PowerShell, resuelto usando CMD.
